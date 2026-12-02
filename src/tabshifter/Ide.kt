@@ -9,6 +9,8 @@ import com.intellij.openapi.util.registry.Registry
 import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.openapi.wm.ex.ToolWindowManagerEx
 import com.intellij.ui.tabs.JBTabs
+import tabshifter.IdeCompatibility.newFileEditorOpenOptions
+import tabshifter.IdeCompatibility.splitWindow
 import tabshifter.layout.LayoutElement
 import tabshifter.layout.Split
 import tabshifter.layout.Split.Orientation
@@ -33,12 +35,7 @@ class Ide(private val editorManager: FileEditorManagerEx, private val project: P
 
     fun createSplitter(orientation: Orientation) {
         val swingOrientation = if (orientation == vertical) SwingConstants.VERTICAL else SwingConstants.HORIZONTAL
-        editorManager.currentWindow?.split(
-            orientation = swingOrientation,
-            forceSplit = true,
-            virtualFile = null,
-            focusNew = true
-        )
+        editorManager.currentWindow?.let { splitWindow(it, swingOrientation, /* forceSplit = */ true, /* focusNew = */ true) }
     }
 
     fun closeFile(window: Window, fileUrl: String?) {
@@ -55,7 +52,7 @@ class Ide(private val editorManager: FileEditorManagerEx, private val project: P
         editorManager.openFile(
             virtualFile,
             (window as IdeWindow).editorWindow,
-            FileEditorOpenOptionsFactory.create().withSelectAsCurrent(true).withRequestFocus(true).withReuseOpen(true)
+            newFileEditorOpenOptions().withSelectAsCurrent(true).withRequestFocus(true).withReuseOpen(true)
         )
         setFocusOn(window)
     }
