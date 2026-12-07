@@ -43,15 +43,15 @@ class TabShifter(private val ide: Ide) {
             val currentWindow = layout.findSiblingOf(targetWindow) as Window
 
             layout.findWindowAt(currentWindow.position)?.let {
-                ide.closeFile(it, currentWindow.currentFileUrl)
+                ide.closeFile(it, currentWindow.currentFile)
                 ide.windowLayoutSnapshotWithPositions().findWindowAt(targetWindow.position)?.let { window ->
-                    ide.setPinnedFiles(window, currentWindow.pinnedFilesUrls)
+                    ide.setPinnedFiles(window, currentWindow.pinnedFiles)
                 }
             }
         } else {
-            ide.closeFile(currentWindow, currentWindow.currentFileUrl)
-            ide.openFile(targetWindow, currentWindow.currentFileUrl)
-            ide.setPinnedFiles(targetWindow, currentWindow.pinnedFilesUrls)
+            ide.closeFile(currentWindow, currentWindow.currentFile)
+            ide.openFile(targetWindow, currentWindow.currentFile)
+            ide.setPinnedFiles(targetWindow, currentWindow.pinnedFiles)
         }
     }
 

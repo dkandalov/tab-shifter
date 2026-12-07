@@ -6,7 +6,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Splitter
 import com.intellij.openapi.util.Key
 import com.intellij.openapi.util.registry.Registry
-import com.intellij.openapi.vfs.VirtualFileManager
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.wm.ex.ToolWindowManagerEx
 import com.intellij.ui.tabs.JBTabs
 import tabshifter.IdeCompatibility.newFileEditorOpenOptions
@@ -38,16 +38,14 @@ class Ide(private val editorManager: FileEditorManagerEx, private val project: P
         editorManager.currentWindow?.let { splitWindow(it, swingOrientation, /* forceSplit = */ true, /* focusNew = */ true) }
     }
 
-    fun closeFile(window: Window, fileUrl: String?) {
-        if (fileUrl == null) return
-        val virtualFile = VirtualFileManager.getInstance().findFileByUrl(fileUrl) ?: return
+    fun closeFile(window: Window, virtualFile: VirtualFile?) {
+        if (virtualFile == null) return
         val transferFocus = false // This is important for the TabShifter.moveTab() logic.
         (window as IdeWindow).editorWindow.closeFile(virtualFile, true, transferFocus)
     }
 
-    fun openFile(window: Window, fileUrl: String?) {
-        if (fileUrl == null) return
-        val virtualFile = VirtualFileManager.getInstance().findFileByUrl(fileUrl) ?: return
+    fun openFile(window: Window, virtualFile: VirtualFile?) {
+        if (virtualFile == null) return
         @Suppress("UnstableApiUsage")
         editorManager.openFile(
             virtualFile,
@@ -63,10 +61,10 @@ class Ide(private val editorManager: FileEditorManagerEx, private val project: P
         editorWindow.requestFocus(true)
     }
 
-    fun setPinnedFiles(window: Window, pinnedFilesUrls: List<String>) {
+    fun setPinnedFiles(window: Window, pinnedFiles: List<VirtualFile>) {
         val editorWindow = (window as IdeWindow).editorWindow
         editorWindow.fileList.forEach { file ->
-            if (file.url in pinnedFilesUrls) {
+            if (file in pinnedFiles) {
                 editorWindow.setFilePinned(file, true)
             }
         }
@@ -93,8 +91,8 @@ class Ide(private val editorManager: FileEditorManagerEx, private val project: P
                     editorWindow,
                     hasOneTab = editorWindow.tabCount == 1,
                     isCurrent = currentWindow == editorWindow,
-                    currentFileUrl = currentFile?.url,
-                    pinnedFilesUrls = editorWindow.fileList.filter { editorWindow.isFilePinned(it) }.map { it.url }
+                    currentFile = currentFile,
+                    pinnedFiles = editorWindow.fileList.filter { editorWindow.isFilePinned(it) }
                 )
             }
             else -> {
@@ -177,9 +175,9 @@ class Ide(private val editorManager: FileEditorManagerEx, private val project: P
         val editorWindow: EditorWindow,
         hasOneTab: Boolean,
         isCurrent: Boolean,
-        currentFileUrl: String?,
-        pinnedFilesUrls: List<String>
-    ) : Window(hasOneTab, isCurrent, currentFileUrl, pinnedFilesUrls) {
+        currentFile: VirtualFile?,
+        pinnedFiles: List<VirtualFile>
+    ) : Window(hasOneTab, isCurrent, currentFile, pinnedFiles) {
         override fun toString() =
             "Window(" + editorWindow.fileList.joinToString(",") { it.name } + ")" +
                 if (isCurrent) "*" else ""

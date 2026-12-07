@@ -1,10 +1,12 @@
 package tabshifter.layout
 
+import com.intellij.openapi.vfs.VirtualFile
+
 open class Window(
     val hasOneTab: Boolean,
     val isCurrent: Boolean,
-    val currentFileUrl: String?,
-    val pinnedFilesUrls: List<String>
+    val currentFile: VirtualFile?,
+    val pinnedFiles: List<VirtualFile>
 ): LayoutElement() {
     override val size = Size(1, 1)
 
