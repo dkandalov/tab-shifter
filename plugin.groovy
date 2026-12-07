@@ -9,8 +9,9 @@ import static liveplugin.PluginUtil.*
 
 if (isIdeStartup) return
 
-static register(String id, String shortcut, String text, AnAction action) {
-	registerAction("TabShiftActions.${id}", shortcut, "TabShiftActions", text) { AnActionEvent event ->
+def register(String id, String shortcut, String text, AnAction action) {
+	def actionId = id.contains(".") ? id : "TabShiftActions.${id}"
+	registerAction(actionId, shortcut, "TabShiftActions", text, pluginDisposable) { AnActionEvent event ->
 		action.actionPerformed(event)
 	}
 }
@@ -30,7 +31,7 @@ register("StretchLeft", "alt shift OPEN_BRACKET", "Stretch Splitter Left", new A
 register("StretchUp", "alt shift P", "Stretch Splitter Up", new Actions.StretchUp())
 register("StretchDown", "alt shift SEMICOLON", "Stretch Splitter Down", new Actions.StretchDown())
 
-register("ToggleMaximizeRestore", "ctrl alt M", "Maximize/Restore Splitter", new Actions.ToggleMaximizeRestore())
-register("EvenSplitter", "ctrl alt N", "Even Splitter", new Actions.EvenSplitter())
+register("tabshifter.Actions.EqualSizeSplit","alt shift EQUALS", "Equal Size Splitter", new Actions.EqualSizeSplit())
+register("ToggleMaximizeRestore", "alt shift M", "Maximize/Restore Splitter", new Actions.ToggleMaximizeRestore())
 
 show("Reloaded Tab Shifter plugin")
